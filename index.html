@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deep Space Mechanics — STFC Alliance Tournament &amp; Rally Optimizer</title>
+  <style>
+    :root {
+      --bg-main: #0B0F17;
+      --bg-card: #131A26;
+      --bg-card-hover: #182233;
+      --bg-input: #0E1420;
+      --border: #243044;
+      --text-primary: #E6EDF3;
+      --text-secondary: #94A3B8;
+      --accent-cyan: #56B4D3;
+      --accent-amber: #E5A952;
+      --accent-green: #5CB88A;
+      --accent-red: #D96B6B;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .back-link {
+      color: var(--accent-cyan);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .back-link:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-cyan);
+    }
+
+    .badge-pill {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-green);
+      background: rgba(92, 184, 138, 0.12);
+      border: 1px solid rgba(92, 184, 138, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    header {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 24px;
+      margin-bottom: 22px;
+    }
+
+    .brand-tag {
+      color: var(--accent-cyan);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      max-width: 720px;
+    }
+
+    .schedule-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .schedule-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+
+    .schedule-label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .schedule-val {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--accent-amber);
+      margin-top: 2px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: rgba(86, 180, 211, 0.14);
+      color: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+      color: var(--accent-cyan);
+    }
+
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      margin-bottom: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    input[type="number"],
+    select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      padding: 10px 12px;
+      font-size: 1rem;
+      width: 100%;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent-cyan);
+      background: var(--bg-card-hover);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .stat-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    .stat-value.amber {
+      color: var(--accent-amber);
+    }
+
+    .stat-value.green {
+      color: var(--accent-green);
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .callout {
+      background: rgba(86, 180, 211, 0.08);
+      border-left: 3px solid var(--accent-cyan);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 18px;
+      font-size: 0.92rem;
+    }
+
+    .callout.amber {
+      background: rgba(229, 169, 82, 0.09);
+      border-left-color: var(--accent-amber);
+    }
+
+    .callout.warn {
+      background: rgba(217, 107, 107, 0.1);
+      border-left-color: var(--accent-red);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--bg-input);
+    }
+
+    tr.highlight-row {
+      background: rgba(86, 180, 211, 0.12);
+    }
+
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .checklist li {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+    }
+
+    .checklist strong {
+      color: var(--accent-cyan);
+    }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kofi-btn {
+      display: inline-block;
+      background: rgba(229, 169, 82, 0.14);
+      color: var(--accent-amber);
+      border: 1px solid rgba(229, 169, 82, 0.45);
+      padding: 9px 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: background 0.2s ease;
+    }
+
+    .kofi-btn:hover {
+      background: rgba(229, 169, 82, 0.24);
+    }
+
+    .disclaimer {
+      max-width: 780px;
+      margin: 0 auto;
+      line-height: 1.5;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav">
+      <a class="back-link" href="https://deepspacemechanics.github.io/">&#8592; Back to Deep Space Mechanics Hub</a>
+      <span class="badge-pill">Updated for Dec 18, 2026 Overhaul</span>
+    </nav>
+
+    <header>
+      <div class="brand-tag">Deep Space Mechanics &bull; Tool #4</div>
+      <h1>STFC Alliance Tournament &amp; Rally Optimizer</h1>
+      <p class="subtitle">
+        Plan alliance-wide task mixes, calculate exact hostile kills needed by Ops level delta, and coordinate rerolls ahead of Scopely&rsquo;s permanent Episode Day 9 &amp; Day 26 schedule.
+      </p>
+      <div class="schedule-strip">
+        <div class="schedule-item">
+          <div class="schedule-label">Permanent AT Schedule</div>
+          <div class="schedule-val">Episode Day 9 (Next: Dec 18&ndash;23, 2026)</div>
+        </div>
+        <div class="schedule-item">
+          <div class="schedule-label">Permanent Rally Schedule</div>
+          <div class="schedule-val">Episode Day 26 (Next: Jan 4&ndash;6, 2027)</div>
+        </div>
+        <div class="schedule-item">
+          <div class="schedule-label">Dec 2026 Balance Patch</div>
+          <div class="schedule-val">Lower Material &amp; Hostile Milestones</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="planner" type="button">1. Alliance Score &amp; Task Planner</button>
+      <button class="tab-btn" data-tab="hostiles" type="button">2. Hostile Kill Efficiency Calc</button>
+      <button class="tab-btn" data-tab="rules" type="button">3. Leagues, Rerolls &amp; Strategy</button>
+    </div>
+
+    <!-- TAB 1: ALLIANCE SCORE & TASK MIX PLANNER -->
+    <section id="tab-planner" class="tab-panel active">
+      <div class="card">
+        <h2>Alliance Score &amp; Task Mix Projection</h2>
+        <p class="section-desc">
+          Model your alliance&rsquo;s total tournament score, Master League credit yield, and self-sustaining task rerolls across a full run.
+        </p>
+
+        <div class="preset-row">
+          <button class="preset-btn" type="button" onclick="applyPreset('casual')">Preset: Casual Alliance (30 Active, 10k Mix)</button>
+          <button class="preset-btn" type="button" onclick="applyPreset('competitive')">Preset: Competitive F2P (55 Active, 10k&ndash;15k Mix)</button>
+          <button class="preset-btn" type="button" onclick="applyPreset('master')">Preset: Master Push (75 Active, 15k&ndash;20k Mix)</button>
+          <button class="preset-btn" type="button" onclick="applyPreset('rally')">Preset: Day 26 Rally (3-Day Sprint)</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="members">Active Alliance Members</label>
+            <input id="members" type="number" min="1" max="100" value="45" />
+          </div>
+          <div class="field">
+            <label for="days">Event Duration (Days)</label>
+            <select id="days">
+              <option value="5" selected>5 Days (Alliance Tournament — Day 9)</option>
+              <option value="3">3 Days (Alliance Rally — Day 26)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="league">Current Alliance League</label>
+            <select id="league">
+              <option value="1.00" selected>Master League (100% Credit Scale)</option>
+              <option value="0.72">Expert League (~72% Credit Scale)</option>
+              <option value="0.50">Adept League (~50% Credit Scale)</option>
+              <option value="0.33">Apprentice League (~33% Credit Scale)</option>
+              <option value="0.20">Novice League (~20% Credit Scale)</option>
+            </select>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 20px;">Average Daily Tasks Completed per Active Member</h3>
+        <div class="grid-3">
+          <div class="field">
+            <label for="t5k">Legacy Standard (5,000 pts)</label>
+            <input id="t5k" type="number" min="0" max="10" step="0.5" value="1" />
+          </div>
+          <div class="field">
+            <label for="t10k">Legacy Heroic / Seasonal Std (10,000 pts)</label>
+            <input id="t10k" type="number" min="0" max="10" step="0.5" value="2" />
+          </div>
+          <div class="field">
+            <label for="t15k">Seasonal Advanced (15,000 pts + 1 Reroll)</label>
+            <input id="t15k" type="number" min="0" max="10" step="0.5" value="1" />
+          </div>
+          <div class="field">
+            <label for="t20kElite">Seasonal Elite (20,000 pts + 2 Rerolls)</label>
+            <input id="t20kElite" type="number" min="0" max="10" step="0.5" value="0" />
+          </div>
+          <div class="field">
+            <label for="t20kPrem">Premium Task (20,000 pts + 3 Rerolls)</label>
+            <input id="t20kPrem" type="number" min="0" max="10" step="0.5" value="0" />
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-label">Projected Alliance Score</div>
+            <div id="outTotalPts" class="stat-value">9,000,000</div>
+            <div id="outDailyAlliance" class="stat-sub">1,800,000 pts / day</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Total Per-Member Score</div>
+            <div id="outMemberPts" class="stat-value green">200,000</div>
+            <div id="outMemberTasks" class="stat-sub">4.0 tasks / day (20 total)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Bonus Rerolls Generated</div>
+            <div id="outRerolls" class="stat-value amber">225</div>
+            <div id="outRerollsDay" class="stat-sub">45 rerolls / day alliance-wide</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Est. Member AT Credits</div>
+            <div id="outAtCredits" class="stat-value">9,625</div>
+            <div id="outLegCredits" class="stat-sub">4,950 Legendary Credits</div>
+          </div>
+        </div>
+
+        <div id="plannerFeedback" class="callout"></div>
+      </div>
+
+      <div class="card">
+        <h3>Official Alliance Tournament Task Tier Breakdown</h3>
+        <p class="section-desc">
+          Baseline task payouts (credits shown at Master League 100% scale; lower leagues scale proportionally).
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Task Group</th>
+                <th>Alliance Points</th>
+                <th>AT Credits (Master)</th>
+                <th>Legendary Credits</th>
+                <th>Bonus Rerolls</th>
+                <th>Best Use Case</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Legacy Standard</strong></td>
+                <td>5,000</td>
+                <td>275</td>
+                <td>0</td>
+                <td>0</td>
+                <td>Quick filler when out of rerolls or low on time</td>
+              </tr>
+              <tr>
+                <td><strong>Legacy Heroic &amp; Seasonal Standard</strong></td>
+                <td>10,000</td>
+                <td>550</td>
+                <td>220</td>
+                <td>0</td>
+                <td>Core F2P daily workhorse (Acquire Materials / Hostiles)</td>
+              </tr>
+              <tr>
+                <td><strong>Seasonal Advanced</strong></td>
+                <td>15,000</td>
+                <td>550</td>
+                <td>550</td>
+                <td>+1 Reroll</td>
+                <td>Best F2P value &mdash; sustains the alliance reroll pool</td>
+              </tr>
+              <tr>
+                <td><strong>Seasonal Elite</strong></td>
+                <td>20,000</td>
+                <td>3,300</td>
+                <td>1,100</td>
+                <td>+2 Rerolls</td>
+                <td>Pre-banked resources, Solo Armadas &amp; endgame loops</td>
+              </tr>
+              <tr>
+                <td><strong>Premium</strong></td>
+                <td>20,000</td>
+                <td>4,400</td>
+                <td>4,400</td>
+                <td>+3 Rerolls</td>
+                <td>Instant completion for spenders + 3 board rerolls</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HOSTILE KILL EFFICIENCY CALCULATOR -->
+    <section id="tab-hostiles" class="tab-panel">
+      <div class="card">
+        <h2>Hostile Kill Efficiency Calculator (Ops-Delta Formula)</h2>
+        <p class="section-desc">
+          Point-based Hostile Kill tasks reward or penalize you based on the difference between <strong>your Operations level</strong> and the <strong>hostile&rsquo;s level</strong>. Check exact kills needed before warping out.
+        </p>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="opsLevel">Your Operations Level (10&ndash;80)</label>
+            <input id="opsLevel" type="number" min="10" max="80" value="52" />
+          </div>
+          <div class="field">
+            <label for="hostileLevel">Target Hostile Level (10&ndash;80)</label>
+            <input id="hostileLevel" type="number" min="10" max="80" value="55" />
+          </div>
+          <div class="field">
+            <label for="taskPoints">Task Points Required</label>
+            <select id="taskPointsPreset" onchange="syncTaskPoints()">
+              <option value="400">400 pts (Seasonal Standard)</option>
+              <option value="800">800 pts (Seasonal / Conqueror Borg)</option>
+              <option value="1100">1,100 pts (Common / Specialty Ship)</option>
+              <option value="1400" selected>1,400 pts (Standard / Faction Ship)</option>
+              <option value="2200">2,200 pts (Uncommon / Heroic Hostile)</option>
+              <option value="custom">Custom Point Target...</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="customPointsWrap" class="field" style="margin-top: 12px; display: none; max-width: 280px;">
+          <label for="customTaskPoints">Custom Task Points Target</label>
+          <input id="customTaskPoints" type="number" min="50" max="50000" value="1400" />
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-label">Level Difference</div>
+            <div id="outDelta" class="stat-value">+3 Levels</div>
+            <div id="outDeltaBracket" class="stat-sub">Maximum point bracket</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Points per Hostile Kill</div>
+            <div id="outPtsPerKill" class="stat-value green">21 pts</div>
+            <div class="stat-sub">Official Scopely delta curve</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Exact Kills Required</div>
+            <div id="outKillsNeeded" class="stat-value amber">67 kills</div>
+            <div id="outKillTargetSub" class="stat-sub">To reach 1,400 task points</div>
+          </div>
+        </div>
+
+        <div id="hostileTipBox" class="callout"></div>
+      </div>
+
+      <div class="card">
+        <h3>Official Hostile Scoring Curve by Level Difference</h3>
+        <p class="section-desc">
+          Highlighted row shows your currently selected Ops vs. Hostile level bracket. Notice why hitting <strong>+3 levels above Ops</strong> requires 21&times; fewer kills than hitting &minus;3 levels below.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hostile Level vs. Your Ops</th>
+                <th>Example Target (Your Ops)</th>
+                <th>Points / Kill</th>
+                <th>Kills for 1,400 Pts</th>
+                <th>Efficiency Rating</th>
+              </tr>
+            </thead>
+            <tbody id="deltaTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LEAGUES, REROLLS & STRATEGY -->
+    <section id="tab-rules" class="tab-panel">
+      <div class="card">
+        <h2>December 2026 Overhaul &amp; Reroll Rules</h2>
+        <p class="section-desc">
+          Key mechanics and anti-waste habits for the permanent Episode Day 9 Alliance Tournament and Day 26 Rally cycle.
+        </p>
+        <ul class="checklist">
+          <li>
+            <strong>1. New Permanent Episode Timing:</strong> Alliance Tournaments launch on <strong>Day 9 of every Episode</strong> (next run: <strong>December 18&ndash;23, 2026</strong>), followed by Alliance Rallies on <strong>Day 26</strong> (next run: <strong>January 4&ndash;6, 2027</strong>).
+          </li>
+          <li>
+            <strong>2. Reduced Material &amp; Hostile Milestones:</strong> Starting December 18, Scopely lowered milestone requirements for <em>Acquire Materials</em> across all grades and reduced demanding <em>Hostile Kill</em> targets&mdash;making 10k and 15k tasks much faster to clear without burning extra repair speedups.
+          </li>
+          <li>
+            <strong>3. 24-Hour Board Reset Trap:</strong> The task board resets every 24 hours, refreshing daily attempts and <strong>canceling any unfinished in-progress tasks</strong>. Never start a multi-hour Armada or material task within 60 minutes of daily reset.
+          </li>
+          <li>
+            <strong>4. Never Abandon Claimed Tasks Unless Necessary:</strong> Abandoning an active task still consumes one of your daily task attempts. Always reroll undesirable tasks <em>while they are still unclaimed on the board</em>.
+          </li>
+          <li>
+            <strong>5. Pre-Bank Before Claiming &ldquo;Acquire&rdquo; Tasks:</strong> Queue up refinery pulls, Ex-Borg / Solo Armada chests, or Away Team completions first, claim the task on the board, and immediately open your chests to finish in under 15 seconds.
+          </li>
+          <li>
+            <strong>6. Emerald Chain Admiral Claim:</strong> Only Alliance Admirals can claim <strong>Emerald Chain XP</strong> rewards from league placements, which unlock permanent alliance-wide buffs, refinery improvements, and extra AT Store slots.
+          </li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Alliance Tournament Leagues &amp; Promotion / Relegation</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>League Tier</th>
+                <th>Promotion Rule</th>
+                <th>Relegation Rule</th>
+                <th>Reward &amp; Emerald Chain Tier</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Master</strong></td>
+                <td>Top League (Leaderboard Rewards)</td>
+                <td>Bottom 15% demoted to Expert</td>
+                <td>Highest AT Credits, Legendary Credits &amp; Emerald Chain XP</td>
+              </tr>
+              <tr>
+                <td><strong>Expert</strong></td>
+                <td>Top 15% promoted to Master</td>
+                <td>Bottom 25% demoted to Adept</td>
+                <td>High AT Credits &amp; strong Emerald Chain progression</td>
+              </tr>
+              <tr>
+                <td><strong>Adept</strong></td>
+                <td>Top 25% promoted to Expert</td>
+                <td>Bottom 25% demoted to Apprentice</td>
+                <td>Mid-tier AT Credits &amp; starter Legendary Credits</td>
+              </tr>
+              <tr>
+                <td><strong>Apprentice</strong></td>
+                <td>Top 25% promoted to Adept</td>
+                <td>Bottom 25% demoted to Novice</td>
+                <td>Entry competitive rewards &amp; Emerald Chain unlocks</td>
+              </tr>
+              <tr>
+                <td><strong>Novice</strong></td>
+                <td>Top 25% promoted to Apprentice</td>
+                <td>None (Entry League)</td>
+                <td>Requires Alliance Level 2+ to participate</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-links">
+        <a class="kofi-btn" href="https://ko-fi.com/deepspacemechanics" target="_blank" rel="noopener">Fuel the Warp Core on Ko-fi</a>
+        <a class="back-link" href="https://deepspacemechanics.github.io/">All Free STFC Tools</a>
+        <a class="back-link" href="https://www.youtube.com/@DeepSpaceMechanics" target="_blank" rel="noopener">YouTube Briefings</a>
+      </div>
+      <p class="disclaimer">
+        Disclaimer: Deep Space Mechanics is an independent, unofficial fan project and is not affiliated with, endorsed, sponsored, or specifically approved by Scopely, Inc., CBS Studios Inc., or Paramount Pictures Corporation. Star Trek&trade; Fleet Command is &copy; 2026 Scopely. TM &amp; &copy; CBS Studios Inc. &copy; 2026 Paramount Pictures Corp. STAR TREK and related marks and logos are trademarks of CBS Studios Inc. All Rights Reserved.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    // Tab switching
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach((b) => b.classList.remove('active'));
+        tabPanels.forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Tab 1: Alliance Score & Task Mix Calculator
+    function applyPreset(type) {
+      if (type === 'casual') {
+        document.getElementById('members').value = 30;
+        document.getElementById('days').value = '5';
+        document.getElementById('t5k').value = 1;
+        document.getElementById('t10k').value = 2;
+        document.getElementById('t15k').value = 0;
+        document.getElementById('t20kElite').value = 0;
+        document.getElementById('t20kPrem').value = 0;
+      } else if (type === 'competitive') {
+        document.getElementById('members').value = 55;
+        document.getElementById('days').value = '5';
+        document.getElementById('t5k').value = 0;
+        document.getElementById('t10k').value = 2;
+        document.getElementById('t15k').value = 2;
+        document.getElementById('t20kElite').value = 0;
+        document.getElementById('t20kPrem').value = 0;
+      } else if (type === 'master') {
+        document.getElementById('members').value = 75;
+        document.getElementById('days').value = '5';
+        document.getElementById('t5k').value = 0;
+        document.getElementById('t10k').value = 1;
+        document.getElementById('t15k').value = 2;
+        document.getElementById('t20kElite').value = 1;
+        document.getElementById('t20kPrem').value = 0.5;
+      } else if (type === 'rally') {
+        document.getElementById('members').value = 50;
+        document.getElementById('days').value = '3';
+        document.getElementById('t5k').value = 0;
+        document.getElementById('t10k').value = 2;
+        document.getElementById('t15k').value = 1;
+        document.getElementById('t20kElite').value = 1;
+        document.getElementById('t20kPrem').value = 0;
+      }
+      updatePlanner();
+    }
+
+    function updatePlanner() {
+      const members = Math.max(1, parseFloat(document.getElementById('members').value) || 0);
+      const days = Math.max(1, parseFloat(document.getElementById('days').value) || 5);
+      const leagueScale = parseFloat(document.getElementById('league').value) || 1.0;
+
+      const c5k = Math.max(0, parseFloat(document.getElementById('t5k').value) || 0);
+      const c10k = Math.max(0, parseFloat(document.getElementById('t10k').value) || 0);
+      const c15k = Math.max(0, parseFloat(document.getElementById('t15k').value) || 0);
+      const c20kE = Math.max(0, parseFloat(document.getElementById('t20kElite').value) || 0);
+      const c20kP = Math.max(0, parseFloat(document.getElementById('t20kPrem').value) || 0);
+
+      const dailyMemberPts = (c5k * 5000) + (c10k * 10000) + (c15k * 15000) + (c20kE * 20000) + (c20kP * 20000);
+      const totalMemberPts = dailyMemberPts * days;
+      const dailyAlliancePts = dailyMemberPts * members;
+      const totalAlliancePts = dailyAlliancePts * days;
+
+      const dailyTasks = c5k + c10k + c15k + c20kE + c20kP;
+      const totalTasks = dailyTasks * days;
+
+      const dailyMemberRerolls = (c15k * 1) + (c20kE * 2) + (c20kP * 3);
+      const dailyAllianceRerolls = dailyMemberRerolls * members;
+      const totalAllianceRerolls = dailyAllianceRerolls * days;
+
+      const baseAtCredits = ((c5k * 275) + (c10k * 550) + (c15k * 550) + (c20kE * 3300) + (c20kP * 4400)) * days * leagueScale;
+      const baseLegCredits = ((c10k * 220) + (c15k * 550) + (c20kE * 1100) + (c20kP * 4400)) * days * leagueScale;
+
+      document.getElementById('outTotalPts').textContent = Math.round(totalAlliancePts).toLocaleString();
+      document.getElementById('outDailyAlliance').textContent = Math.round(dailyAlliancePts).toLocaleString() + ' pts / day';
+      document.getElementById('outMemberPts').textContent = Math.round(totalMemberPts).toLocaleString();
+      document.getElementById('outMemberTasks').textContent = dailyTasks.toFixed(1) + ' tasks / day (' + Math.round(totalTasks) + ' total)';
+      document.getElementById('outRerolls').textContent = Math.round(totalAllianceRerolls).toLocaleString();
+      document.getElementById('outRerollsDay').textContent = Math.round(dailyAllianceRerolls).toLocaleString() + ' rerolls / day alliance-wide';
+      document.getElementById('outAtCredits').textContent = Math.round(baseAtCredits).toLocaleString();
+      document.getElementById('outLegCredits').textContent = Math.round(baseLegCredits).toLocaleString() + ' Legendary Credits';
+
+      const fb = document.getElementById('plannerFeedback');
+      if (dailyTasks === 0) {
+        fb.className = 'callout warn';
+        fb.innerHTML = '<strong>No daily tasks entered:</strong> Add at least 1 task per member per day to project your alliance score.';
+      } else if (dailyAllianceRerolls < members * 0.5) {
+        fb.className = 'callout amber';
+        fb.innerHTML = '<strong>Reroll Economy Watch:</strong> Your task mix generates <strong>' + Math.round(dailyAllianceRerolls) + ' bonus rerolls/day</strong>. Encourage members to take <strong>Seasonal Advanced (15,000 pts)</strong> tasks whenever possible to keep fresh tasks cycling on the board.';
+      } else {
+        fb.className = 'callout';
+        fb.innerHTML = '<strong>Healthy Reroll Engine:</strong> Generating <strong>' + Math.round(dailyAllianceRerolls) + ' bonus rerolls/day</strong> allows officers and members to clear weak 5,000-point tasks off the board consistently.';
+      }
+    }
+
+    ['members', 'days', 'league', 't5k', 't10k', 't15k', 't20kElite', 't20kPrem'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updatePlanner);
+      document.getElementById(id).addEventListener('change', updatePlanner);
+    });
+
+    // Tab 2: Hostile Kill Efficiency Calculator
+    function syncTaskPoints() {
+      const preset = document.getElementById('taskPointsPreset').value;
+      const customWrap = document.getElementById('customPointsWrap');
+      if (preset === 'custom') {
+        customWrap.style.display = 'flex';
+      } else {
+        customWrap.style.display = 'none';
+      }
+      updateHostileCalc();
+    }
+
+    function getPointsForDelta(delta) {
+      if (delta >= 3) return 21;
+      if (delta === 2) return 13;
+      if (delta === 1) return 8;
+      if (delta === 0) return 5;
+      if (delta === -1) return 3;
+      if (delta === -2) return 2;
+      return 1;
+    }
+
+    function updateHostileCalc() {
+      const ops = Math.min(80, Math.max(10, parseInt(document.getElementById('opsLevel').value, 10) || 52));
+      const hostile = Math.min(80, Math.max(10, parseInt(document.getElementById('hostileLevel').value, 10) || 55));
+      const preset = document.getElementById('taskPointsPreset').value;
+      const targetPts = preset === 'custom'
+        ? Math.max(1, parseInt(document.getElementById('customTaskPoints').value, 10) || 1400)
+        : parseInt(preset, 10);
+
+      const delta = hostile - ops;
+      const ptsPerKill = getPointsForDelta(delta);
+      const killsNeeded = Math.ceil(targetPts / ptsPerKill);
+
+      const deltaStr = delta > 0 ? '+' + delta + ' Levels' : (delta === 0 ? '0 (Same Level)' : delta + ' Levels');
+      document.getElementById('outDelta').textContent = deltaStr;
+      document.getElementById('outPtsPerKill').textContent = ptsPerKill + ' pts';
+      document.getElementById('outKillsNeeded').textContent = killsNeeded.toLocaleString() + ' kills';
+      document.getElementById('outKillTargetSub').textContent = 'To reach ' + targetPts.toLocaleString() + ' task points';
+
+      const bracketEl = document.getElementById('outDeltaBracket');
+      const tipBox = document.getElementById('hostileTipBox');
+
+      if (delta >= 3) {
+        bracketEl.textContent = 'Maximum efficiency (+3 or higher)';
+        tipBox.className = 'callout';
+        tipBox.innerHTML = '<strong>Optimal Target:</strong> Hitting hostiles <strong>3+ levels above Ops (' + (ops + 3) + '+)</strong> awards the maximum <strong>21 points per kill</strong>, finishing a ' + targetPts.toLocaleString() + '-point task in just <strong>' + killsNeeded + ' kills</strong>.';
+      } else if (delta >= 1) {
+        bracketEl.textContent = 'Good efficiency (above Ops)';
+        const optKills = Math.ceil(targetPts / 21);
+        tipBox.className = 'callout';
+        tipBox.innerHTML = '<strong>Solid Efficiency:</strong> At ' + ptsPerKill + ' pts/kill, you need <strong>' + killsNeeded + ' kills</strong>. Stepping up to Level ' + Math.min(80, ops + 3) + '+ hostiles drops this to <strong>' + optKills + ' kills</strong>.';
+      } else if (delta === 0) {
+        bracketEl.textContent = 'Baseline efficiency (even Ops)';
+        tipBox.className = 'callout amber';
+        tipBox.innerHTML = '<strong>Baseline Speed:</strong> Same-level hostiles award <strong>5 points/kill</strong> (' + killsNeeded + ' kills). Punching up just 3 levels cuts your hull repairs and warp time by more than 75%.';
+      } else {
+        bracketEl.textContent = 'Heavy penalty (below Ops)';
+        tipBox.className = 'callout warn';
+        tipBox.innerHTML = '<strong>Low-Level Penalty Warning:</strong> Hitting hostiles below your Ops level drops scoring to <strong>' + ptsPerKill + ' pt(s)/kill</strong> (' + killsNeeded.toLocaleString() + ' kills needed). Avoid level-capped targets like low Swarm/Cardassians if you are Ops 50+ unless the task counts raw kills instead of points.';
+      }
+
+      const brackets = [
+        { label: '+3 or more levels above', deltaCheck: (d) => d >= 3, exLvl: Math.min(80, ops + 3), pts: 21, rating: 'Best (21x vs -3)' },
+        { label: '+2 levels above Ops', deltaCheck: (d) => d === 2, exLvl: Math.min(80, ops + 2), pts: 13, rating: 'Very Fast' },
+        { label: '+1 level above Ops', deltaCheck: (d) => d === 1, exLvl: Math.min(80, ops + 1), pts: 8, rating: 'Good' },
+        { label: '0 (Same as Ops level)', deltaCheck: (d) => d === 0, exLvl: ops, pts: 5, rating: 'Baseline' },
+        { label: '-1 level below Ops', deltaCheck: (d) => d === -1, exLvl: Math.max(10, ops - 1), pts: 3, rating: 'Slow' },
+        { label: '-2 levels below Ops', deltaCheck: (d) => d === -2, exLvl: Math.max(10, ops - 2), pts: 2, rating: 'Very Slow' },
+        { label: '-3 or more levels below', deltaCheck: (d) => d <= -3, exLvl: Math.max(10, ops - 3), pts: 1, rating: 'Avoid for Point Tasks' }
+      ];
+
+      const tbody = document.getElementById('deltaTableBody');
+      tbody.innerHTML = brackets.map((b) => {
+        const isCurrent = b.deltaCheck(delta);
+        const k1400 = Math.ceil(targetPts / b.pts);
+        return '<tr class="' + (isCurrent ? 'highlight-row' : '') + '">' +
+          '<td><strong>' + b.label + '</strong></td>' +
+          '<td>Level ' + b.exLvl + '</td>' +
+          '<td>' + b.pts + ' pts</td>' +
+          '<td>' + k1400.toLocaleString() + ' kills</td>' +
+          '<td>' + b.rating + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    ['opsLevel', 'hostileLevel', 'customTaskPoints'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateHostileCalc);
+    });
+
+    // Initialize defaults
+    updatePlanner();
+    updateHostileCalc();
+  </script>
+  <script data-goatcounter="https://deepspacemechanics.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
