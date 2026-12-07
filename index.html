@@ -40,20 +40,11 @@
       margin: 0 auto;
     }
 
-    .top-nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
     .back-link {
       color: var(--accent-cyan);
       text-decoration: none;
-      font-size: 0.95rem;
-      font-weight: 500;
+      font-size: 0.92rem;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -67,16 +58,6 @@
     .back-link:hover {
       background: var(--bg-card-hover);
       border-color: var(--accent-cyan);
-    }
-
-    .badge-pill {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--accent-green);
-      background: rgba(92, 184, 138, 0.12);
-      border: 1px solid rgba(92, 184, 138, 0.35);
-      padding: 5px 12px;
-      border-radius: 999px;
     }
 
     header {
@@ -201,12 +182,6 @@
       color: var(--text-secondary);
       font-size: 0.94rem;
       margin-bottom: 18px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
     }
 
     .grid-3 {
@@ -388,7 +363,7 @@
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 16px;
     }
 
@@ -397,11 +372,11 @@
       background: rgba(229, 169, 82, 0.14);
       color: var(--accent-amber);
       border: 1px solid rgba(229, 169, 82, 0.45);
-      padding: 9px 18px;
+      padding: 9px 16px;
       border-radius: 8px;
       text-decoration: none;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       transition: background 0.2s ease;
     }
 
@@ -612,15 +587,15 @@
 
         <div class="grid-3">
           <div class="field">
-            <label for="opsLevel">Your Operations Level (10&ndash;80)</label>
-            <input id="opsLevel" type="number" min="10" max="80" value="52" />
+            <label for="opsInput">Your Operations Level (10&ndash;80)</label>
+            <input id="opsInput" type="number" min="10" max="80" value="52" />
           </div>
           <div class="field">
             <label for="hostileLevel">Target Hostile Level (10&ndash;80)</label>
             <input id="hostileLevel" type="number" min="10" max="80" value="55" />
           </div>
           <div class="field">
-            <label for="taskPoints">Task Points Required</label>
+            <label for="taskPointsPreset">Task Points Required</label>
             <select id="taskPointsPreset" onchange="syncTaskPoints()">
               <option value="400">400 pts (Seasonal Standard)</option>
               <option value="800">800 pts (Seasonal / Conqueror Borg)</option>
@@ -670,7 +645,7 @@
                 <th>Hostile Level vs. Your Ops</th>
                 <th>Example Target (Your Ops)</th>
                 <th>Points / Kill</th>
-                <th>Kills for 1,400 Pts</th>
+                <th id="deltaTargetColHeader">Kills for 1,400 Pts</th>
                 <th>Efficiency Rating</th>
               </tr>
             </thead>
@@ -760,9 +735,11 @@
 
     <footer>
       <div class="footer-links">
-        <a class="kofi-btn" href="https://ko-fi.com/deepspacemechanics" target="_blank" rel="noopener">Fuel the Warp Core on Ko-fi</a>
+        <a class="kofi-btn" href="https://ko-fi.com/deepspacemechanics/shop" target="_blank" rel="noopener noreferrer">$5 G4&ndash;G7 Companion Pack (v2.0)</a>
+        <a class="kofi-btn" href="https://ko-fi.com/deepspacemechanics" target="_blank" rel="noopener noreferrer">Fuel the Warp Core on Ko-fi</a>
         <a class="back-link" href="https://deepspacemechanics.github.io/">All Free STFC Tools</a>
-        <a class="back-link" href="https://www.youtube.com/@DeepSpaceMechanics" target="_blank" rel="noopener">YouTube Briefings</a>
+        <a class="back-link" href="https://deepspacemechanics.github.io/stfc-ship-atlas/">110-Ship Atlas</a>
+        <a class="back-link" href="https://www.youtube.com/@DeepSpaceMechanics" target="_blank" rel="noopener noreferrer">YouTube Briefings</a>
       </div>
       <p class="disclaimer">
         Disclaimer: Deep Space Mechanics is an independent, unofficial fan project and is not affiliated with, endorsed, sponsored, or specifically approved by Scopely, Inc., CBS Studios Inc., or Paramount Pictures Corporation. Star Trek&trade; Fleet Command is &copy; 2026 Scopely. TM &amp; &copy; CBS Studios Inc. &copy; 2026 Paramount Pictures Corp. STAR TREK and related marks and logos are trademarks of CBS Studios Inc. All Rights Reserved.
@@ -879,11 +856,7 @@
     function syncTaskPoints() {
       const preset = document.getElementById('taskPointsPreset').value;
       const customWrap = document.getElementById('customPointsWrap');
-      if (preset === 'custom') {
-        customWrap.style.display = 'flex';
-      } else {
-        customWrap.style.display = 'none';
-      }
+      customWrap.style.display = preset === 'custom' ? 'flex' : 'none';
       updateHostileCalc();
     }
 
@@ -898,7 +871,7 @@
     }
 
     function updateHostileCalc() {
-      const ops = Math.min(80, Math.max(10, parseInt(document.getElementById('opsLevel').value, 10) || 52));
+      const ops = Math.min(80, Math.max(10, parseInt(document.getElementById('opsInput').value, 10) || 52));
       const hostile = Math.min(80, Math.max(10, parseInt(document.getElementById('hostileLevel').value, 10) || 55));
       const preset = document.getElementById('taskPointsPreset').value;
       const targetPts = preset === 'custom'
@@ -914,6 +887,7 @@
       document.getElementById('outPtsPerKill').textContent = ptsPerKill + ' pts';
       document.getElementById('outKillsNeeded').textContent = killsNeeded.toLocaleString() + ' kills';
       document.getElementById('outKillTargetSub').textContent = 'To reach ' + targetPts.toLocaleString() + ' task points';
+      document.getElementById('deltaTargetColHeader').textContent = 'Kills for ' + targetPts.toLocaleString() + ' Pts';
 
       const bracketEl = document.getElementById('outDeltaBracket');
       const tipBox = document.getElementById('hostileTipBox');
@@ -921,7 +895,7 @@
       if (delta >= 3) {
         bracketEl.textContent = 'Maximum efficiency (+3 or higher)';
         tipBox.className = 'callout';
-        tipBox.innerHTML = '<strong>Optimal Target:</strong> Hitting hostiles <strong>3+ levels above Ops (' + (ops + 3) + '+)</strong> awards the maximum <strong>21 points per kill</strong>, finishing a ' + targetPts.toLocaleString() + '-point task in just <strong>' + killsNeeded + ' kills</strong>.';
+        tipBox.innerHTML = '<strong>Optimal Target:</strong> Hitting hostiles <strong>3+ levels above Ops (' + Math.min(80, ops + 3) + '+)</strong> awards the maximum <strong>21 points per kill</strong>, finishing a ' + targetPts.toLocaleString() + '-point task in just <strong>' + killsNeeded + ' kills</strong>.';
       } else if (delta >= 1) {
         bracketEl.textContent = 'Good efficiency (above Ops)';
         const optKills = Math.ceil(targetPts / 21);
@@ -950,18 +924,18 @@
       const tbody = document.getElementById('deltaTableBody');
       tbody.innerHTML = brackets.map((b) => {
         const isCurrent = b.deltaCheck(delta);
-        const k1400 = Math.ceil(targetPts / b.pts);
+        const killsForTarget = Math.ceil(targetPts / b.pts);
         return '<tr class="' + (isCurrent ? 'highlight-row' : '') + '">' +
           '<td><strong>' + b.label + '</strong></td>' +
           '<td>Level ' + b.exLvl + '</td>' +
           '<td>' + b.pts + ' pts</td>' +
-          '<td>' + k1400.toLocaleString() + ' kills</td>' +
+          '<td>' + killsForTarget.toLocaleString() + ' kills</td>' +
           '<td>' + b.rating + '</td>' +
         '</tr>';
       }).join('');
     }
 
-    ['opsLevel', 'hostileLevel', 'customTaskPoints'].forEach((id) => {
+    ['opsInput', 'hostileLevel', 'customTaskPoints'].forEach((id) => {
       document.getElementById(id).addEventListener('input', updateHostileCalc);
     });
 
@@ -970,7 +944,7 @@
     updateHostileCalc();
   </script>
   <script src="https://deepspacemechanics.github.io/assets/dsm-shared.js"></script>
-<script>DSM.renderNav("dsmNavHost", "at");</script>
+  <script>DSM.renderNav("dsmNavHost", "at");</script>
   <script data-goatcounter="https://deepspacemechanics.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
